@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Gallery Detail{% endblock %}
+
+{% block extra_head %}
+  <style>
+    .gallery-detail-wrap {
+      margin-top: 24px;
+    }
+
+    .gallery-detail-header {
+      margin-bottom: 16px;
+    }
+
+    .gallery-detail-header h1 {
+      font-size: 24px;
+      margin: 0 0 4px;
+    }
+
+    .gallery-detail-header p {
+      margin: 0;
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .gallery-detail-content {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 24px;
+    }
+
+    /* 🌟 768px 이하에서 이미지와 내용 세로로 쌓기 */
+    @media (max-width: 768px) {
+      .gallery-detail-content {
+        grid-template-columns: 1fr;
+      }
+      .gallery-detail-image img { max-width: 80%; margin: 0 auto; }
+    }
+
+    .gallery-detail-image img {
+      width: 100%;
+      border-radius: 12px;
+    }
+
+    .gallery-detail-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gallery-detail-info h2 {
+      font-size: 20px;
+      margin: 0 0 8px;
+    }
+
+    .gallery-detail-info .author {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 16px;
+    }
+
+    .gallery-detail-info .content {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #374151;
+      white-space: pre-wrap;
+    }
+
+    /* --- [수정] 버튼 스타일 통일 섹션 시작 --- */
+    
+    .action-buttons-wrap {
+      margin-top: 24px;
+      display: flex;      /* 버튼들을 가로로 배치 */
+      align-items: center; /* 수직 중앙 정렬 */
+      gap: 12px;          /* 버튼 사이 간격 통일 */
+    }
+    /* 🌟 480px 이하에서 버튼 세로로 쌓기 */
+    @media (max-width: 480px) {
+      .action-buttons-wrap { flex-direction: column; align-items: stretch; }
+    }
+
+
+    /* 버튼 공통 디자인 (크기, 폰트, 모양 통일) */
+    .btn-base {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      color: white;
+      transition: background-color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* 🌟 480px 이하에서 버튼 너비 100% */
+    @media (max-width: 480px) {
+      .btn-base { width: 100%; }
+    }
+
+
+    /* 인쇄 버튼 색상 (회색) */
+    .btn-print {
+      background-color: #6b7280;
+    }
+    .btn-print:hover {
+      background-color: #4b5563;
+    }
+
+    /* 공유 버튼 색상 (인디고 - 기존 강조색) */
+    .btn-share {
+      background-color: #4f46e5;
+    }
+    .btn-share:hover {
+      background-color: #4338ca;
+    }
+
+    /* 폼 태그 마진 제거 (레이아웃 틀어짐 방지) */
+    .move-to-board-form {
+      margin: 0;
+    }
+
+    /* --- [수정] 버튼 스타일 통일 섹션 끝 --- */
+
+
+    /* 🌟 [핵심] 인쇄(PDF 저장) 모드 스타일 설정 */
+    @media print {
+        /* 1. 인쇄 시 숨길 요소들 */
+        header.nav, 
+        footer.footer, 
+        .action-buttons-wrap, /* 버튼 영역 전체 숨김 */
+        .ad-banner { 
+            display: none !important; 
+        }
+
+        /* 2. 레이아웃 조정 (종이에 꽉 차게) */
+        body, .shell, .content-wrap {
+            margin: 0;
+            padding: 0;
+            background: white;
+            width: 100%;
+        }
+
+        .gallery-detail-wrap {
+            margin-top: 0;
+            max-width: 100%;
+            box-shadow: none;
+            border: none;
+        }
+
+        /* 3. 일기 내용 배치 조정 */
+        .gallery-detail-content {
+            display: block; /* 그리드 해제 */
+        }
+
+        .gallery-detail-image img {
+            max-width: 80%;
+            margin: 0 auto 20px;
+            display: block;
+        }
+
+        .gallery-detail-info h2 {
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .gallery-detail-info .content {
+            font-size: 18px;
+            line-height: 1.8;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+    }
+
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="gallery-detail-wrap">
+    <header class="gallery-detail-header">
+      <h1>{{ post.title }}</h1>
+      <p>Author: {{ post.author or 'Unknown' }}</p>
+    </header>
+
+    <section class="gallery-detail-content">
+      <div class="gallery-detail-image">
+        <img src="{{ post.path }}" alt="{{ post.title }}" />
+      </div>
+      <div class="gallery-detail-info">
+        <h2>{{ post.title }}</h2>
+        <p class="author">By {{ post.author or 'Unknown' }}</p>
+        <p class="content">{{ post.content }}</p>
+      </div>
+    </section>
+
+    <div class="action-buttons-wrap">
+        
+        <button type="button" class="btn-base btn-print" onclick="window.print()">
+            🖨️ PDF로 저장 / 인쇄
+        </button>
+
+        <form class="move-to-board-form" action="/board/move/{{ post.id }}" method="post">
+            <button class="btn-base btn-share" type="submit">
+                일기 공유하기
+            </button>
+        </form>
+        
+        <form action="/gallery/delete/{{ post.id }}" method="post" onsubmit="return confirm('정말로 이 일기를 삭제하시겠습니까?');">
+             <button type="submit" class="btn-base" style="background-color: #ef4444;">
+                 🗑️ 내 글 삭제하기
+             </button>
+        </form>
+        
+    </div>
+  </div>
+{% endblock %}

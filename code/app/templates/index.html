@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}만들어줘 네컷일기{% endblock %}
+
+{% block extra_head %}
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.1fr);
+    gap: 32px;
+    margin-top: 0;
+    padding: 24px 22px;
+    border-radius: 22px;
+    background:
+      linear-gradient(135deg, #eef2ff 0, #e0f2fe 45%, #fef3c7 100%);
+    border: 1px solid rgba(191, 219, 254, 0.9);
+    box-shadow: 0 26px 60px rgba(15, 23, 42, 0.16);
+    /* 🌟 [추가] 그리드 아이템 높이 동일하게 맞춤 (기본값이지만 명시) */
+    align-items: stretch;
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* 🌟 모바일에서 히어로 섹션 패딩 줄이기 */
+  @media (max-width: 640px) {
+    .hero {
+      padding: 16px;
+    }
+  }
+
+  /* 왼쪽: 단일 이미지를 담는 컨테이너 */
+  .photo-strip {
+    background: var(--card);
+    padding: 16px;
+    border-radius: 18px;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.15);
+
+    /* [수정] fit-content 제거 후 100%로 변경하여 오른쪽 패널과 높이 통일 */
+    /* height: fit-content; */
+    height: 100%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  /* 🌟 이미지 크기 최적화 (모바일에서 너무 크지 않도록) */
+  @media (max-width: 480px) {
+    .photo-strip {
+        padding: 10px;
+    }
+  }
+
+  .photo-strip img {
+
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    object-fit: contain;
+    display: block;
+  }
+
+  @media (max-width: 640px) {
+    .hero-title {
+      font-size: 22px;
+    }
+  }
+
+  .badge {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(239, 246, 255, 0.9);
+    color: #1d4ed8;
+    font-size: 11px;
+  }
+
+  /* * 2. 사용자 역할 카드 스타일 (하단 네모칸 대체 - 이미지 34ad5f.png 스타일) 
+ */
+  .user-role-section {
+
+    margin-top: 50px;
+    padding-top: 20px;
+  }
+
+  .user-role-row {
+    /* 3열 레이아웃 */
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+  }
+  /* 🌟 모바일에서 카드 레이아웃 조정 */
+  @media (max-width: 640px) {
+    .user-role-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .user-role-card {
+    background: hsl(53, 68%, 90%);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-height: 320px;
+    transition: transform 0.2s ease-out;
+  }
+
+  .user-role-card:hover {
+    transform: translateY(-5px);
+  }
+
+  /* 아이콘 스타일 */
+  .role-icon {
+    font-size: 50px;
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+  }
+
+  /* 텍스트 스타일 */
+  .role-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 5px;
+  }
+
+  .role-divider {
+    width: 30px;
+    height: 2px;
+    background: var(--accent);
+    margin: 10px auto;
+  }
+
+  .role-description {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-sub);
+    margin-top: 15px;
+    text-align: center;
+  }
+
+  /* 오른쪽 일기 패널 */
+  .diary-panel {
+    background: #fff7e6;
+    border-radius: 18px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    /* 👇 [추가] 부모 그리드 셀 높이를 꽉 채우도록 설정 */
+    height: 100%;
+  }
+  
+  /* 🌟 모바일에서 패널 텍스트 크기 조정 */
+  @media (max-width: 480px) {
+    .diary-title {
+      font-size: 20px;
+    }
+  }
+
+  .diary-title {
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .diary-sub {
+    font-size: 14px;
+    color: #4b5563;
+    margin-bottom: 15px;
+    line-height: 1.5;
+  }
+
+  /* 버튼 */
+  .diary-btn {
+    display: inline-block;
+    text-align: center;
+    padding: 12px;
+    border-radius: 999px;
+    background-color: #2563eb;
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 5px 10px rgba(0, 5, 97, 0.3);
+  }
+
+  .diary-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
+
+  /* Journey 스타일의 프로모션 섹션 (Full-Width) 🌟 */
+  .journey-promo {
+    /* background: #c3d9e8; 이미지 배경색 (밝은 청회색) */
+    background: hsl(53, 68%, 90%);
+    padding: 60px 0;
+    margin-top: 60px;
+    /* 위 섹션과의 간격 */
+    text-align: center;
+    /* Full width를 위해 margin-left/right를 -20px로 설정 */
+    /* 단, 이 섹션은 main.content-wrap의 padding을 무시하고 전체 너비를 채워야 합니다. */
+  }
+
+  .journey-promo-content {
+    max-width: 1040px;
+    /* 콘텐츠를 중앙에 정렬 */
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .journey-promo p {
+    font-size: 18px;
+    line-height: 1.8;
+    max-width: 800px;
+    margin: 0 auto 30px;
+    color: #363c45;
+  }
+
+  .award-icons {
+    display: flex;
+    justify-content: center;
+    gap: 90px;
+    margin-top: 50px;
+    flex-wrap: wrap;
+  }
+
+  /* Award Icon Placeholder Style (Simplified) */
+  .award-icon-placeholder {
+    width: 150px;
+    height: 150px;
+    /* 아이콘 시각화를 위해 임시 배경색 사용 */
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  /* 🌟 FIX: 새로운 이미지 태그 스타일 (div 스타일 대체) 🌟 */
+  .award-icons img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    /* 이미지 비율 유지 */
+    border-radius: 8px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    background: var(--card);
+    /* 베이지색 카드 배경 */
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="photo-strip">
+    <img src="../static/four_cut.png" alt="네컷1">
+  </div>
+
+  <div class="diary-panel">
+    <img src="../static/main_logo.png" alt="로고" id="clickableImage">
+    <audio src="../static/our_logo_song.m4a" id="clickAudio" preload="auto"></audio>
+    <script>
+        const audio = document.getElementById('clickAudio');
+        const image = document.getElementById('clickableImage');
+
+        function playSound() {
+            // 소리를 처음부터 다시 재생하기 위해 현재 재생 시간을 0으로 설정
+            audio.currentTime = 0;
+            audio.play(); // 소리 재생
+        }
+
+        // 이미지 클릭 시 playSound 함수 실행
+        image.addEventListener('click', playSound);
+</script>
+    <h2 class="diary-title">나만의 일기를 써보세요!</h2>
+    <p class="diary-sub">
+      오늘 하루, 어떤 일이 있었나요?<br>
+      당신의 하루를 네 컷 그림과 함께 기록해 보세요.
+    </p>
+
+    <a href="/sns" class="diary-btn">일기쓰러 가기 📝</a>
+  </div>
+</section>
+
+
+<section class="user-role-section">
+  <div class="user-role-row">
+    <div class="user-role-card">
+      <div class="role-icon" style="color: var(--accent-mint);">📸</div>
+      <div class="role-title">순간을 기록하고 싶은 누구나</div>
+      <div class="role-divider"></div>
+      <p class="role-description">글로 적기 어려운 하루의 특별한 순간들을 AI에게 맡겨보세요. 일기 내용에 맞춰 나만의 4컷 만화를 즉시 그려주어, 평범한 일상도 한
+        장면으로 간직할 수 있습니다. 일기 쓰기가 더욱 재미있어질 거예요.</p>
+    </div>
+
+    <div class="user-role-card">
+      <div class="role-icon" style="color: var(--accent-warm);">💖</div>
+      <div class="role-title">내 마음을 확인하고 싶은 학생</div>
+      <div class="role-divider"></div>
+      <p class="role-description">오늘의 일기 속에 숨어있는 나의 기분을 AI가 분석해 드려요. 내 마음 상태를 객관적으로 확인하고, 그림과 함께 기분이 기록되는 즐거운 경험을 해
+        보세요. 감정을 솔직하게 표현하는 연습이 됩니다.</p>
+    </div>
+
+    <div class="user-role-card">
+      <div class="role-icon" style="color: var(--accent-purple);">💬</div>
+      <div class="role-title">따뜻한 공감이 필요한 선생님</div>
+      <div class="role-divider"></div>
+      <p class="role-description">학생들의 일기에서 그날의 감정 변화를 바로 파악하고 따뜻한 공감 댓글을 남겨주세요. 모든 학생의 마음을 섬세하게 읽어줄 수 있어, 더욱 깊은
+        관계를 만들고 정서적 성장을 도울 수 있습니다.</p>
+    </div>
+  </div>
+</section>
+<section class="journey-promo">
+  <div class="journey-promo-content">
+    <p>만들어줘! 네컷일기는 웹, 태블릿, 그리고 모바일 등 다양한 환경에서 이용 가능한 AI 감성 기록 일기장입니다. 일기 내용을 바탕으로 AI가 그려주는 네컷 만화를 통해 하루를 특별하게 기록하고, 오늘의
+      감정 상태를 객관적으로 확인하며, 선생님 및 친구들과의 따뜻한 공감을 위한 당신만의 독특한 감성 기록 여정을 시작해보세요. </p>
+    <div class="award-icons">
+      <img src="../static/star.jpg" alt="Star" class="award-icon-placeholder">
+      <img src="../static/child.jpg" alt="Child" class="award-icon-placeholder">
+      <img src="../static/diary.jpg" alt="Diary" class="award-icon-placeholder">
+    </div>
+  </div>
+</section>
+{% endblock %}

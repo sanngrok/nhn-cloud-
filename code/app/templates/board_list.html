@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}만들어줘! 네컷일기-일기공유소{% endblock %}
+
+{% block extra_head %}
+  <style>
+    .board-wrap {
+      margin-top: 24px;
+      padding: 0 15px; /* 🌟 모바일에서 패딩 추가 */
+    }
+
+    /* 🌟 모바일에서 헤더 타이틀 크기 조정 */
+    @media (max-width: 600px) {
+      .board-header-title h1 { font-size: 20px; }
+      .board-header-title p { font-size: 12px; }
+      .board-wrap { margin-top: 16px; }
+    }
+
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .board-header-title h1 {
+      font-size: 20px;
+      margin: 0 0 4px;
+    }
+
+    .board-header-title p {
+      margin: 0;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .board-header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .btn-primary {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background-color: #2563eb;
+      color: #f9fafb;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 5px 10px rgba(37,99,235,0.28);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .board-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      /* 갤러리 형태의 그리드 레이아웃으로 변경 */
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .board-item {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 18px rgba(148,163,184,0.25);
+      display: flex;
+      /* 카드 형태를 위해 flex-direction을 column으로 변경 */
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden; /* 이미지가 카드를 벗어나지 않도록 */
+    }
+
+    .board-item-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 14px;
+    }
+
+    .board-item-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #111827;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      text-decoration: none;
+    }
+
+    .board-item-title:hover {
+      text-decoration: underline;
+    }
+
+    /* 이미지 스타일 수정 */
+    .board-item-img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
+
+    .board-item-meta {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .board-empty {
+      padding: 28px 18px;
+      border-radius: 20px;
+      margin-top: 4px;
+      background: linear-gradient(145deg, #eff6ff, #f9fafb);
+      border: 1px solid #dbeafe;
+      text-align: center;
+      color: #4b5563;
+      font-size: 24px;
+    }
+
+    .board-empty span {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="board-wrap">
+    <header class="board-header">
+      <div class="board-header-title">
+        <h1>일기공유소</h1>
+        <p>다른 사람들이 작성한 일기를 여기서 모아 보세요!</p>
+      </div>
+      <div class="board-header-actions">
+        {% if user %}
+            <a class="btn-primary" href="/gallery">＋ 내 일기 공유하기</a>
+        {% else %}
+            <a class="btn-primary" href="/login">로그인 후 일기 공유하기</a>
+        {% endif %}
+        <span>
+            {% if posts and posts|length > 0 %}
+            총 {{ posts|length }}개의 글
+            {% else %}
+            총 0개의 일기
+            {% endif %}
+        </span>
+      </div>
+
+    </header>
+
+    {% if posts and posts|length > 0 %}
+      <ul class="board-list">
+        {% for post in posts %}
+          <a class="board-item" href="/board/{{ post.id }}">
+            <img 
+              src="{{ post.path }}" 
+              alt="{{ post.title }}" 
+              class="board-item-img"
+            >
+            <div class="board-item-main">
+              <div class="board-item-title">
+                {{ post.title }}
+              </div>
+              <div class="board-item-content">
+                {{ post.content }}
+              </div>
+              <div class="board-item-meta">
+                {{ post.author or "익명" }}
+                ·
+                {{ post.created_at.strftime("%Y-%m-%d") if post.created_at else "날짜 없음" }}
+              </div>
+            </div>
+          </a>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <section class="board-empty">
+        아직 등록된 일기가 없습니다. 😭<br />
+        <span>상단의 일기 공유하기 버튼을 눌러 일기를 공유 해주세요.</span>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

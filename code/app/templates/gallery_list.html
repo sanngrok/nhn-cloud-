@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}만들어줘! 네컷일기-내가 쓴 일기{% endblock %}
+
+{% block extra_head %}
+  <style>
+    /* board_list.html의 스타일을 그대로 가져와서 클래스명만 gallery로 매핑했습니다 */
+    
+    .gallery-wrap {
+      margin-top: 24px;
+      padding: 0 15px; /* 🌟 모바일에서 패딩 추가 */
+    }
+    
+    /* 🌟 모바일에서 헤더 타이틀 크기 조정 */
+    @media (max-width: 600px) {
+      .gallery-header-title h1 { font-size: 20px; }
+      .gallery-header-title p { font-size: 12px; }
+      .gallery-wrap { margin-top: 16px; }
+    }
+
+
+    .gallery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-header-title h1 {
+      font-size: 20px;
+      margin: 0 0 4px;
+    }
+
+    .gallery-header-title p {
+      margin: 0;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    /* 🌟 [수정] board-header-actions와 동일한 높이/정렬 속성 적용 */
+    .gallery-header-meta {
+      display: flex;          /* flex 추가 */
+      gap: 8px;              /* gap 추가 */
+      align-items: center;    /* 수직 중앙 정렬 추가 */
+      font-size: 12px;
+      color: #9ca3af;
+      height: 32px;          /* 🌟 버튼이 없어도 버튼 높이만큼 공간 확보하여 줄 맞춤 */
+    }
+
+    /* 🌟 [추가] board_list.html에서 가져온 버튼 스타일 */
+    .btn-primary {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background-color: #2563eb;
+      color: #f9fafb;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 5px 10px rgba(37,99,235,0.28);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .gallery-grid {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      /* 🌟 [수정] 180px -> 240px로 변경하여 게시판과 카드 크기 통일 */
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-card {
+      background: #ffffff;
+      border-radius: 16px; /* 18px -> 16px (게시판과 통일) */
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 18px rgba(148,163,184,0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+      padding: 0; /* 기존 padding:10px 제거 (게시판 스타일 카드 적용 위해) */
+    }
+
+    /* 썸네일 영역 스타일 변경 (게시판과 통일) */
+    .gallery-thumb {
+      width: 100%;
+      height: 160px; /* 고정 높이 부여 */
+      overflow: hidden;
+    }
+
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* 이미지 꽉 채우기 */
+      display: block;
+    }
+
+    /* 정보 영역 스타일 변경 */
+    .gallery-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px; /* 게시판과 동일한 패딩 */
+      font-size: 14px;    /* 폰트 크기 키움 */
+      color: #111827;
+      margin-top: 0;
+    }
+
+    /* 🌟 [수정] 빈 박스 스타일을 게시판과 완전히 통일 */
+    .gallery-empty {
+      padding: 28px 18px;     /* 32px -> 28px */
+      border-radius: 20px;
+      margin-top: 4px;        /* margin-top 추가 */
+      background: linear-gradient(145deg, #eff6ff, #f9fafb);
+      border: 1px solid #dbeafe;
+      text-align: center;
+      color: #4b5563;
+      font-size: 24px;
+    }
+
+    .gallery-empty span {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    
+    /* 카드 링크 스타일 제거 */
+    a.gallery-card {
+        text-decoration: none;
+        color: inherit;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="gallery-wrap">
+    <header class="gallery-header"> 
+      <div class="gallery-header-title">
+        <h1>내 일기 보기</h1>
+        <p>내가 작성한 일기를 한 번에 모아서 확인하는 공간입니다.</p>
+      </div>
+      <div class="gallery-header-meta">
+        <a class="btn-primary" href="/sns">＋ 글 쓰러 가기</a>
+
+        <span>
+            {% if images and images|length > 0 %}
+            총 {{ images|length }}개의 일기
+            {% else %}
+            총 0개의 일기
+            {% endif %}
+        </span>
+      </div>
+    </header>
+
+    {% if images and images|length > 0 %}
+      <section class="gallery-grid">
+        {% for post in images %}
+          <a class="gallery-card" href="/gallery/{{ post.id }}">
+            <div class="gallery-thumb">
+              <img src="{{ post.path }}" alt="생성 이미지 {{ loop.index }}" />
+            </div>
+            <div class="gallery-info">
+              <span style="font-weight: 500;">{{ post.title or ("일기 #" ~ loop.index) }}</span>
+              <span style="font-size: 11px; color: #9ca3af;">
+                {{ post.created_at.strftime("%Y-%m-%d") if post.created_at else "Latest" }}
+              </span>
+            </div>
+          </a>
+        {% endfor %}
+      </section>
+    {% else %}
+      <section class="gallery-empty">
+        아직 생성된 일기가 없습니다. 😭<br />
+        <span>상단의 '글 쓰러 가기' 버튼을 눌러 첫 네컷일기를 만들어보세요!</span>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

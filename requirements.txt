@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+httpx
+python-dotenv
+jinja2
+langchain
+langchain_naver
+python-multipart
+pillow
+sqlalchemy
+passlib

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="/static/logo.png" />
+  <title>{% block title %}Project Dayak · AI Studio{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* 스크롤바 울렁임 방지 */
+    html {
+      scrollbar-gutter: stable;
+    }
+
+    :root {
+      --nav-bg: hsl(53, 68%, 90%);
+      --bg: #ffffff;
+      --text-main: #2f4f4f;
+      --text-sub: #708090;
+      --text-hover: #111827;
+      --accent-mint: #14b8a6;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 0 40px;
+    }
+
+    /* 네비게이션 바 */
+    .nav {
+      background: var(--nav-bg);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      width: 100%;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      height: 70px;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-content-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+
+      /* 3단 그리드: 좌(1.2) - 중(auto) - 우(0.8) */
+      display: grid;
+      grid-template-columns: 1fr auto 1fr; /* 1.2fr auto 0.8fr -> 1fr auto 1fr로 변경하여 모바일에서도 유연하게 */
+      align-items: center;
+    }
+
+    /* 1. 좌측 로고 */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      justify-self: start;
+    }
+
+    .brand-logo {
+      height: 45px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .brand-text-main {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    /* 2. 중앙 메뉴 */
+    .nav-center {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .nav-center a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-sub);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-center a:hover {
+      background-color: #ffffff;
+      color: var(--text-hover);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+      transform: translateY(-1px);
+    }
+
+    /* 🌟 3. 우측 유저 영역 (핵심 수정) */
+    .nav-right {
+      /* Relative를 주어 내부 닉네임(Absolute)의 기준점이 되게 함 */
+      position: relative;
+      
+      display: flex;
+      align-items: center;
+      justify-self: end; /* 그리드 셀의 오른쪽 끝에 버튼 배치 */
+      
+      /* 닉네임이 오른쪽으로 튀어나갈 공간을 미리 확보 (안 그러면 화면 밖으로 잘릴 수 있음) */
+      margin-right: 100px; 
+    }
+
+    /* 🌟 버튼 스타일 (너비 고정) */
+    .btn-auth {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      
+      /* 로그인/로그아웃 글자수 차이로 인한 미세한 떨림 방지 */
+      min-width: 90px;
+      height: 38px;
+      
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      color: white !important;
+      background-color: var(--accent-mint);
+      box-shadow: 0 2px 4px rgba(20, 184, 166, 0.2);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      
+      /* z-index를 높여서 혹시 모를 겹침 방지 */
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-auth:hover {
+      background-color: #0d9488;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px rgba(20, 184, 166, 0.3);
+    }
+
+    /* 🌟 닉네임 스타일 (허공에 띄우기) */
+    .nav-user {
+      /* 버튼의 흐름에서 완전히 빼버림 (Absolute) */
+      position: absolute;
+      
+      /* nav-right(버튼위치)의 오른쪽 끝(100%)에서 시작 */
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%); /* 수직 중앙 정렬 */
+      
+      margin-left: 12px; /* 버튼과의 간격 */
+      white-space: nowrap; /* 줄바꿈 방지 */
+      
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      z-index: 1;
+    }
+
+    /* 푸터 */
+    .footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 20px 20px 0;
+    }
+
+    .content-wrap {
+      margin-top: 30px;
+      padding: 0 20px;
+      min-height: 60vh;
+    }
+
+
+    /* 🌟 반응형 미디어 쿼리 (768px 이하: 태블릿, 모바일) 🌟 */
+    @media (max-width: 768px) {
+      .nav {
+        height: auto; /* 내용에 따라 높이 유동적으로 변경 */
+      }
+      
+      .nav-content-container {
+        grid-template-columns: 1fr; /* 단일 열로 변경 */
+        padding: 10px 15px;
+      }
+
+      .brand {
+        justify-self: center; /* 로고 중앙 정렬 */
+        padding: 5px 0;
+      }
+      .brand-logo { height: 35px; } /* 로고 크기 축소 */
+      
+      .nav-center {
+        order: 3; /* 메뉴를 가장 아래로 이동 */
+        flex-wrap: wrap; /* 메뉴 아이템이 넘치면 줄바꿈 */
+        gap: 4px;
+        padding: 5px 0 10px;
+        border-top: 1px solid rgba(0,0,0,0.05); /* 구분선 */
+      }
+      .nav-center a { padding: 6px 12px; font-size: 14px; }
+      
+      .nav-right {
+        order: 2; /* 유저 정보를 중앙으로 이동 */
+        justify-self: center; 
+        margin-right: 0; /* 닉네임 공간 확보 제거 */
+        padding: 5px 0;
+      }
+      /* 닉네임은 버튼 옆에 static으로 배치 */
+      .nav-user {
+        position: static; /* absolute 해제 */
+        transform: none;
+        margin-left: 10px;
+      }
+      
+      /* 광고 배너 완전 숨김 */
+      .right-wing-ad {
+        display: none !important;
+      }
+
+      .content-wrap {
+        margin-top: 20px;
+        padding: 0 15px; /* 양쪽 패딩 조정 */
+      }
+    }
+
+    /* 🌟 우측 윙 배너 (광고) 스타일 */
+    .right-wing-ad {
+      position: fixed;        /* 스크롤을 따라다니게 고정 */
+      top: 100px;             /* 상단 네비게이션 바 아래에 위치 */
+      left: 50%;              /* 화면 중앙을 기준으로 */
+      margin-left: 525px;     /* 중앙에서 오른쪽으로 이동 (컨텐츠 절반 520px + 여백 20px) */
+      width: 170px;           /* 🌟 원본(412px)은 너무 크므로 160px 정도로 축소 권장 */
+      z-index: 50;            /* 다른 요소 위에 뜨도록 */
+    }
+
+    .right-wing-ad img {
+      width: 100%;            /* 컨테이너 너비에 맞춤 */
+      height: auto;           /* 비율 유지 */
+      border-radius: 12px;    /* 모서리 둥글게 */
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1); /* 그림자 효과 */
+      transition: transform 0.2s;
+    }
+
+    .right-wing-ad img:hover {
+      transform: translateY(-5px); /* 마우스 올리면 살짝 위로 */
+    }
+
+    /* 닫기 버튼 (선택 사항) */
+    .ad-close-btn {
+      position: absolute;
+      top: -25px;
+      right: 0;
+      font-size: 12px;
+      color: #9ca3af;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    /* 🌟 화면이 좁아서 광고가 컨텐츠를 가리거나 잘릴 경우 숨김 처리 */
+    /* 1040px(본문) + 160px(광고) * 2 + 여백 등을 고려 */
+    @media (max-width: 1380px) {
+      .right-wing-ad {
+        display: none;
+      }
+    }
+
+    /* 🌟 480px 이하: 완전 모바일 화면 최적화 */
+    @media (max-width: 480px) {
+      .footer {
+        flex-direction: column; /* 푸터 항목을 세로로 배치 */
+        align-items: center;
+      }
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+  <header class="nav">
+    <div class="nav-content-container">
+      
+      <a href="/" class="brand">
+        <img src="/static/main_logo.png" alt="로고" class="brand-logo" />
+        <div class="brand-text-main">만들어줘! 네컷일기</div>
+      </a>
+
+      <nav class="nav-center">
+        <a href="/">홈</a>
+        <a href="/board">일기 공유소</a>
+        <a href="/gallery">내가 쓴 일기</a>
+        <a href="/sns">✏️일기쓰기✏️</a>
+      </nav>
+
+      <div class="nav-right">
+        {% if user %}
+          <a class="btn-auth" href="/logout">로그아웃</a>
+          
+          <span class="nav-user">
+            <span style="text-decoration: underline;">{{ nickname }}</span>님
+          </span>
+        {% else %}
+          <a class="btn-auth" href="/login">로그인</a>
+        {% endif %}
+      </div>
+
+    </div>
+  </header>
+
+  <div class="shell">
+    <main class="content-wrap">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <span>상부삼조팀 - 만들어줘! 네컷일기</span>
+      <span>HCX LLM · Stable Diffusion 3.5 · FastAPI · Docker</span>
+    </footer>
+  </div>
+  <div class="shell">
+    </div>
+
+  <aside class="right-wing-ad">
+    <button class="ad-close-btn" onclick="this.parentElement.style.display='none';">닫기 ✕</button>
+    <a href="https://sojoong.kr/" target="_blank" title="광고 링크">
+      <img src="/static/ad.png" alt="광고 배너" />
+    </a>
+  </aside>
+</body>
+
+</html>

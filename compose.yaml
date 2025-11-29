@@ -1,0 +1,23 @@
+services:
+  project_day:
+    build:
+        context: .
+        dockerfile: Dockerfile
+    container_name: project_day_container
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    environment:
+      - TZ=Asia/Seoul
+    volumes:
+      - ./code:/code
+    command: sleep infinity
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    deploy:
+      resources:
+        limits:
+          memory: 10GB
+
