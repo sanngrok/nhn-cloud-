@@ -1,0 +1,191 @@
+<!-- app/templates/board_list.html -->
+{% extends "base.html" %}
+
+{% block title %}Project Day · 게시판{% endblock %}
+
+{% block extra_head %}
+  <style>
+    .board-wrap {
+      margin-top: 24px;
+    }
+
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .board-header-title h1 {
+      font-size: 20px;
+      margin: 0 0 4px;
+    }
+
+    .board-header-title p {
+      margin: 0;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .board-header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .btn-primary {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #f9fafb;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(37,99,235,0.28);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .board-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .board-item {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 18px rgba(148,163,184,0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .board-item-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .board-item-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #111827;
+      text-decoration: none;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .board-item-title:hover {
+      text-decoration: underline;
+    }
+
+    .board-item-meta {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .board-item-id {
+      font-size: 11px;
+      color: #6b7280;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .board-empty {
+      padding: 28px 18px;
+      border-radius: 20px;
+      margin-top: 4px;
+      background: linear-gradient(145deg, #eff6ff, #f9fafb);
+      border: 1px solid #dbeafe;
+      text-align: center;
+      color: #4b5563;
+      font-size: 14px;
+    }
+
+    .board-empty span {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="board-wrap">
+    <header class="board-header">
+      <div class="board-header-title">
+        <h1>게시판</h1>
+        <!-- 문구만 살짝 중립적으로 변경 -->
+        <p>프로젝트 관련 메모와 아이디어, 진행 상황을 함께 정리하는 공간입니다.</p>
+      </div>
+      <div class="board-header-actions">
+        {% if user %}
+            <a class="btn-primary" href="/board/new">＋ 새 글쓰기</a>
+        {% else %}
+            <a class="btn-primary" href="/login">로그인 후 글쓰기</a>
+        {% endif %}
+        <span>
+            {% if posts and posts|length > 0 %}
+            총 {{ posts|length }}개의 글
+            {% else %}
+            아직 등록된 글이 없습니다
+            {% endif %}
+        </span>
+      </div>
+
+    </header>
+
+    {% if posts and posts|length > 0 %}
+      <ul class="board-list">
+        {% for post in posts %}
+          <li class="board-item">
+            <div class="board-item-main">
+              <a class="board-item-title" href="/board/{{ post.id }}">
+                {{ post.title }}
+              </a>
+              <div class="board-item-meta">
+                {{ post.author or "익명" }}
+                ·
+                {% if post.created_at %}
+                  {{ post.created_at.strftime("%Y-%m-%d %H:%M") }}
+                {% else %}
+                  작성 시간 미기록
+                {% endif %}
+              </div>
+            </div>
+            <div class="board-item-id">
+              #{{ post.id }}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <section class="board-empty">
+        아직 등록된 글이 없습니다.<br />
+        <span>상단의 새 글쓰기 버튼을 눌러 첫 글을 작성해 주세요.</span>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

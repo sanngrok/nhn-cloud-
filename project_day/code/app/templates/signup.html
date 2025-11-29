@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Project Day · 회원가입{% endblock %}
+
+{% block extra_head %}
+  <style>
+    .auth-wrap {
+      max-width: 420px;
+      margin: 32px auto 0;
+    }
+
+    .auth-card {
+      background: #ffffff;
+      border-radius: 18px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 18px 38px rgba(148,163,184,0.28);
+      padding: 20px 20px 18px;
+    }
+
+    .auth-header {
+      margin-bottom: 14px;
+    }
+
+    .auth-title {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: #0f172a;
+    }
+
+    .auth-sub {
+      margin: 0;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 11px;
+    }
+
+    .auth-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #3b82f6;
+    }
+
+    .auth-form {
+      margin-top: 12px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .auth-field label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    .auth-field input[type="text"],
+    .auth-field input[type="password"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      font-size: 14px;
+    }
+
+    .auth-field input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37,99,235,0.15);
+    }
+
+    .auth-hint {
+      margin-top: 3px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .auth-error {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      font-size: 12px;
+      color: #b91c1c;
+    }
+
+    .auth-actions {
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #f9fafb;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(37,99,235,0.32);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .auth-footer {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .auth-footer a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .auth-wrap {
+        margin-top: 24px;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="auth-wrap">
+    <section class="auth-card">
+      <header class="auth-header">
+        <h1 class="auth-title">회원가입</h1>
+        <p class="auth-sub">
+          Project Day 워크스페이스에서 사용할 계정을 만들어 주세요.
+        </p>
+        <div class="auth-badge">
+          <span class="auth-badge-dot"></span>
+          <span>예시 환경이므로 필요한 최소 정보만 입력해도 됩니다.</span>
+        </div>
+      </header>
+
+      <form class="auth-form" method="post" action="/signup">
+        <div class="auth-field">
+          <label for="username">아이디</label>
+          <input
+            id="username"
+            type="text"
+            name="username"
+            placeholder="예) team-a"
+            required
+          />
+          <div class="auth-hint">
+            영문/숫자 조합으로 팀명이나 닉네임을 입력해 주세요.
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="password">비밀번호</label>
+          <input
+            id="password"
+            type="password"
+            name="password"
+            required
+          />
+        </div>
+
+        <div class="auth-field">
+          <label for="password_confirm">비밀번호 확인</label>
+          <input
+            id="password_confirm"
+            type="password"
+            name="password_confirm"
+            required
+          />
+          <div class="auth-hint">
+            비밀번호와 동일하게 한 번 더 입력해 주세요.
+          </div>
+        </div>
+
+        {% if error %}
+          <div class="auth-error">
+            {{ error }}
+          </div>
+        {% endif %}
+
+        <div class="auth-actions">
+          <button class="btn-primary" type="submit">회원가입 완료</button>
+        </div>
+      </form>
+
+      <div class="auth-footer">
+        <span>이미 계정이 있으신가요?</span>
+        <a href="/login">로그인 화면으로 이동</a>
+      </div>
+    </section>
+  </div>
+{% endblock %}

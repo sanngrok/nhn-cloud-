@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}Project Day · AI Studio{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-soft: #e5f0ff;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #e0edff;
+      --accent-warm: #f97316;
+      --accent-mint: #14b8a6;
+      --text-main: #0f172a;
+      --text-sub: #6b7280;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 0 0, #e0f2fe 0, transparent 55%),
+        radial-gradient(circle at 100% 0, #fee2e2 0, transparent 55%),
+        var(--bg);
+      color: var(--text-main);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 20px 40px;
+    }
+
+    /* 상단 영역 레이아웃 */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 11px;
+      background:
+        conic-gradient(from 180deg,
+          #2563eb,
+          #22c55e,
+          #f97316,
+          #6366f1,
+          #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f9fafb;
+      box-shadow: 0 6px 14px rgba(15,23,42,0.18);
+    }
+
+    .brand-text-main { font-size: 16px; font-weight: 600; }
+    .brand-text-sub  { font-size: 11px; color: var(--text-sub); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .nav-links a {
+      position: relative;
+      padding: 6px 0;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -3px;
+      width: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #f97316);
+      transition: width 0.18s ease-out;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-login {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      background: rgba(255,255,255,0.9);
+      box-shadow: 0 4px 10px rgba(148,163,184,0.25);
+    }
+
+    .nav-login:hover {
+      border-color: var(--accent);
+    }
+
+    .nav-user {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* 하단 정보 영역 */
+    .footer {
+      margin-top: 26px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 11px;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 본문 영역 공통 여백 */
+    .content-wrap {
+      margin-top: 16px;
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="shell">
+    <!-- 상단 내비게이션 -->
+    <header class="nav">
+      <div class="brand">
+        <div class="brand-mark">PD</div>
+        <div>
+          <div class="brand-text-main">Project Day Studio</div>
+          <div class="brand-text-sub">프로젝트 데이 / AI 베이스라인 코드</div>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">메인</a>
+        <a href="/board">게시판</a>
+        <a href="/gallery">갤러리</a>
+
+        {% if user %}
+          <span class="nav-user">{{ user }}님</span>
+          <a class="nav-login" href="/logout">로그아웃</a>
+        {% else %}
+          <a class="nav-login" href="/login">로그인</a>
+        {% endif %}
+      </nav>
+    </header>
+
+    <!-- 페이지별 본문 -->
+    <main class="content-wrap">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- 하단 공통 정보 -->
+    <footer class="footer">
+      <span>Project Day · Baseline Code</span>
+      <span>HCX LLM · Stable Diffusion 3.5 · FastAPI · Docker</span>
+    </footer>
+  </div>
+</body>
+</html>

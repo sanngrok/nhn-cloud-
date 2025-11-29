@@ -1,0 +1,134 @@
+<!-- app/templates/gallery_list.html -->
+{% extends "base.html" %}
+
+{% block title %}Project Day · 갤러리{% endblock %}
+
+{% block extra_head %}
+  <style>
+    .gallery-wrap {
+      margin-top: 24px;
+    }
+
+    .gallery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-header-title h1 {
+      font-size: 20px;
+      margin: 0 0 4px;
+    }
+
+    .gallery-header-title p {
+      margin: 0;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .gallery-header-meta {
+      font-size: 12px;
+      color: #9ca3af;
+      text-align: right;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 10px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 20px rgba(148,163,184,0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gallery-thumb {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .gallery-thumb img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .gallery-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .gallery-empty {
+      padding: 32px 18px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #eff6ff, #f9fafb);
+      border: 1px solid #dbeafe;
+      text-align: center;
+      color: #4b5563;
+      font-size: 14px;
+    }
+
+    .gallery-empty span {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="gallery-wrap">
+    <header class="gallery-header">
+      <div class="gallery-header-title">
+        <h1>갤러리</h1>
+        <p>이 프로젝트에서 생성한 이미지를 한 번에 모아서 확인하는 공간입니다.</p>
+      </div>
+      <div class="gallery-header-meta">
+        {% if images and images|length > 0 %}
+          총 {{ images|length }}장의 이미지
+        {% else %}
+          아직 생성된 이미지가 없습니다
+        {% endif %}
+      </div>
+    </header>
+
+    {% if images and images|length > 0 %}
+      <section class="gallery-grid">
+        {% for src in images %}
+          <article class="gallery-card">
+            <div class="gallery-thumb">
+              <img src="{{ src }}" alt="생성 이미지 {{ loop.index }}" />
+            </div>
+            <div class="gallery-info">
+              <span>#{{ loop.index }}</span>
+              {% if loop.first %}
+                <span>latest</span>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </section>
+    {% else %}
+      <section class="gallery-empty">
+        아직 생성된 이미지가 없습니다.<br />
+        <span>메인 페이지에서 이미지를 생성해 본 뒤, 여기에서 결과를 모아볼 수 있습니다.</span>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}
